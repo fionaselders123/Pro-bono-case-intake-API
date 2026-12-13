@@ -1,11 +1,14 @@
-const { DataTypes } = require('sequelize');
 const sequelize = require('../db');
+const Client = require('./client');
+const Attorney = require('./attorney');
+const Case = require('./case');
 
-const Attorney = sequelize.define('Attorney', {
-  name: { type: DataTypes.STRING, allowNull: false, validate: { notEmpty: true } },
-  email: { type: DataTypes.STRING, allowNull: false, unique: true, validate: { isEmail: true } },
-  practiceArea: { type: DataTypes.STRING, allowNull: false, validate: { notEmpty: true } },
-  acceptingCases: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
-});
+// A client has many cases. Deleting a client also deletes their cases.
+Client.hasMany(Case, { foreignKey: { name: 'clientId', allowNull: false }, as: 'cases', onDelete: 'CASCADE' });
+Case.belongsTo(Client, { foreignKey: 'clientId', as: 'client' });
 
-module.exports = Attorney;
+// An attorney has many cases. Deleting an attorney leaves the cases unassigned.
+Attorney.hasMany(Case, { foreignKey: { name: 'attorneyId', allowNull: true }, as: 'cases', onDelete: 'SET NULL' });
+Case.belongsTo(Attorney, { foreignKey: 'attorneyId', as: 'attorney' });
+
+module.exports = { sequelize, Client, Attorney, Case };

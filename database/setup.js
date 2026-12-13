@@ -1,11 +1,16 @@
-const { DataTypes } = require('sequelize');
-const sequelize = require('../db');
+const { sequelize } = require('./models');
 
-const Client = sequelize.define('Client', {
-  name: { type: DataTypes.STRING, allowNull: false, validate: { notEmpty: true } },
-  county: { type: DataTypes.STRING, allowNull: false, validate: { notEmpty: true } },
-  householdSize: { type: DataTypes.INTEGER, allowNull: false, validate: { isInt: true, min: 1 } },
-  householdIncome: { type: DataTypes.INTEGER, allowNull: false, validate: { isInt: true, min: 0 } },
-});
+async function setup() {
+  try {
+    await sequelize.authenticate();
+    await sequelize.sync({ force: true }); // drops and recreates all tables
+    console.log('Database tables created.');
+  } catch (err) {
+    console.error('Database setup failed:', err.message);
+    process.exitCode = 1;
+  } finally {
+    await sequelize.close();
+  }
+}
 
-module.exports = Client;
+setup();

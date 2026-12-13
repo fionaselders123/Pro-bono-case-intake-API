@@ -1,16 +1,19 @@
-const { sequelize } = require('./models');
-
-async function setup() {
-  try {
-    await sequelize.authenticate();
-    await sequelize.sync({ force: true }); // drops and recreates all tables
-    console.log('Database tables created.');
-  } catch (err) {
-    console.error('Database setup failed:', err.message);
-    process.exitCode = 1;
-  } finally {
-    await sequelize.close();
+function errorHandler(err, req, res, next) {
+  if (err.name === 'SequelizeValidationError' || err.name === 'SequelizeUniqueConstraintError') {
+    return res.status(400).json({ error: 'Validation failed', details: err.errors.map((e) => e.message) });
   }
+  if (err.name === 'SequelizeForeignKeyConstraintError') {
+    return res.status(400).json({ error: 'clientId or attorneyId does not match an existing record' });
+  }
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({ error: 'Request body is not valid JSON' });
+  }
+  if (err.name && err.name.startsWith('SequelizeConnection')) {
+    console.error(err);
+    return res.status(503).json({ error: 'Database is unavailable' });
+  }
+  console.error(err);
+  res.status(500).json({ error: 'Internal server error' });
 }
 
-setup();
+module.exports = errorHandler;

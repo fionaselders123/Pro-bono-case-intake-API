@@ -1,11 +1,8 @@
-function logger(req, res, next) {
-  const start = Date.now();
-  res.on('finish', () => {
-    if (process.env.NODE_ENV !== 'test') {
-      console.log(`${new Date().toISOString()} ${req.method} ${req.originalUrl} ${res.statusCode} ${Date.now() - start}ms`);
-    }
-  });
-  next();
-}
+const crudRouter = require('./crudRouter');
+const { Attorney, Case } = require('../database/models');
 
-module.exports = logger;
+module.exports = crudRouter(Attorney, {
+  name: 'Attorney',
+  fields: ['name', 'email', 'practiceArea', 'acceptingCases'],
+  include: [{ model: Case, as: 'cases' }],
+});
