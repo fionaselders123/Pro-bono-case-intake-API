@@ -1,0 +1,323 @@
+{
+  "info": {
+    "name": "Case Intake API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Clients",
+      "item": [
+        {
+          "name": "List clients",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/clients",
+            "header": []
+          }
+        },
+        {
+          "name": "Get one of clients",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/clients/1",
+            "header": []
+          }
+        },
+        {
+          "name": "Create in clients",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/clients",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sample Person\",\n  \"county\": \"Chatham\",\n  \"householdSize\": 2,\n  \"householdIncome\": 22000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update in clients",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/clients/1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"county\": \"Bryan\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete from clients",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/clients/2",
+            "header": []
+          }
+        },
+        {
+          "name": "Error: unknown id in clients",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/clients/999",
+            "header": []
+          }
+        },
+        {
+          "name": "Error: empty body in clients",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/clients",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Attorneys",
+      "item": [
+        {
+          "name": "List attorneys",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/attorneys",
+            "header": []
+          }
+        },
+        {
+          "name": "Get one of attorneys",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/attorneys/1",
+            "header": []
+          }
+        },
+        {
+          "name": "Create in attorneys",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/attorneys",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sample Attorney\",\n  \"email\": \"sample@example.org\",\n  \"practiceArea\": \"Housing\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update in attorneys",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/attorneys/1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"acceptingCases\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete from attorneys",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/attorneys/2",
+            "header": []
+          }
+        },
+        {
+          "name": "Error: unknown id in attorneys",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/attorneys/999",
+            "header": []
+          }
+        },
+        {
+          "name": "Error: empty body in attorneys",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/attorneys",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cases",
+      "item": [
+        {
+          "name": "List cases",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/cases",
+            "header": []
+          }
+        },
+        {
+          "name": "Get one of cases",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/cases/1",
+            "header": []
+          }
+        },
+        {
+          "name": "Create in cases",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/cases",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"caseType\": \"Housing\",\n  \"clientId\": 1,\n  \"attorneyId\": 1,\n  \"notes\": \"Eviction notice\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update in cases",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/cases/1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"open\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete from cases",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/cases/2",
+            "header": []
+          }
+        },
+        {
+          "name": "Error: unknown id in cases",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/cases/999",
+            "header": []
+          }
+        },
+        {
+          "name": "Error: empty body in cases",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/cases",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
