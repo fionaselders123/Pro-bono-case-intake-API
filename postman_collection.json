@@ -1,15 +1,154 @@
 {
   "info": {
-    "name": "Case Intake API",
+    "name": "Case Intake API (Final)",
+    "description": "Set baseUrl and password, then run the two login requests first. See each request for who can use it.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "baseUrl",
       "value": "http://localhost:3000"
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "staffToken",
+      "value": ""
+    },
+    {
+      "key": "attorneyToken",
+      "value": ""
     }
   ],
   "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login as staff",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/login",
+            "description": "Public. Saves the staff token.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"staff@example.org\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.token) pm.collectionVariables.set('staffToken', body.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login as attorney",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/login",
+            "description": "Public. Saves the attorney token.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"jordan.lee@example.org\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.token) pm.collectionVariables.set('attorneyToken', body.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/register",
+            "description": "Public. Creates an attorney account.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"New Lawyer\",\n  \"email\": \"new.lawyer@example.org\",\n  \"password\": \"{{password}}\",\n  \"practiceArea\": \"Family\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Who am I",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/auth/me",
+            "description": "Any signed-in user.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{staffToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": []
+          }
+        }
+      ]
+    },
     {
       "name": "Clients",
       "item": [
@@ -17,7 +156,18 @@
           "name": "List clients",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/clients",
+            "url": "{{baseUrl}}/api/clients?page=1&limit=10",
+            "description": "Staff see all; attorneys see only their own.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{staffToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "header": []
           }
         },
@@ -26,6 +176,17 @@
           "request": {
             "method": "GET",
             "url": "{{baseUrl}}/api/clients/1",
+            "description": "Staff, or the assigned attorney.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{staffToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "header": []
           }
         },
@@ -34,6 +195,17 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/api/clients",
+            "description": "Staff only.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{staffToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "header": [
               {
                 "key": "Content-Type",
@@ -56,6 +228,17 @@
           "request": {
             "method": "PUT",
             "url": "{{baseUrl}}/api/clients/1",
+            "description": "Staff only.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{staffToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "header": [
               {
                 "key": "Content-Type",
@@ -78,37 +261,18 @@
           "request": {
             "method": "DELETE",
             "url": "{{baseUrl}}/api/clients/2",
-            "header": []
-          }
-        },
-        {
-          "name": "Error: unknown id in clients",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/clients/999",
-            "header": []
-          }
-        },
-        {
-          "name": "Error: empty body in clients",
-          "request": {
-            "method": "POST",
-            "url": "{{baseUrl}}/api/clients",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{}",
-              "options": {
-                "raw": {
-                  "language": "json"
+            "description": "Staff only.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{staffToken}}",
+                  "type": "string"
                 }
-              }
-            }
+              ]
+            },
+            "header": []
           }
         }
       ]
@@ -120,7 +284,18 @@
           "name": "List attorneys",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/attorneys",
+            "url": "{{baseUrl}}/api/attorneys?page=1&limit=10",
+            "description": "Staff see all; attorneys see only their own.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{staffToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "header": []
           }
         },
@@ -129,6 +304,17 @@
           "request": {
             "method": "GET",
             "url": "{{baseUrl}}/api/attorneys/1",
+            "description": "Staff, or the assigned attorney.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{staffToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "header": []
           }
         },
@@ -137,6 +323,17 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/api/attorneys",
+            "description": "Staff only.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{staffToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "header": [
               {
                 "key": "Content-Type",
@@ -159,6 +356,17 @@
           "request": {
             "method": "PUT",
             "url": "{{baseUrl}}/api/attorneys/1",
+            "description": "Staff only.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{staffToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "header": [
               {
                 "key": "Content-Type",
@@ -181,37 +389,18 @@
           "request": {
             "method": "DELETE",
             "url": "{{baseUrl}}/api/attorneys/2",
-            "header": []
-          }
-        },
-        {
-          "name": "Error: unknown id in attorneys",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/attorneys/999",
-            "header": []
-          }
-        },
-        {
-          "name": "Error: empty body in attorneys",
-          "request": {
-            "method": "POST",
-            "url": "{{baseUrl}}/api/attorneys",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{}",
-              "options": {
-                "raw": {
-                  "language": "json"
+            "description": "Staff only.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{staffToken}}",
+                  "type": "string"
                 }
-              }
-            }
+              ]
+            },
+            "header": []
           }
         }
       ]
@@ -223,7 +412,18 @@
           "name": "List cases",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/cases",
+            "url": "{{baseUrl}}/api/cases?page=1&limit=10",
+            "description": "Staff see all; attorneys see only their own.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{staffToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "header": []
           }
         },
@@ -232,6 +432,17 @@
           "request": {
             "method": "GET",
             "url": "{{baseUrl}}/api/cases/1",
+            "description": "Staff, or the assigned attorney.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{staffToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "header": []
           }
         },
@@ -240,6 +451,17 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/api/cases",
+            "description": "Staff only.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{staffToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "header": [
               {
                 "key": "Content-Type",
@@ -262,6 +484,17 @@
           "request": {
             "method": "PUT",
             "url": "{{baseUrl}}/api/cases/1",
+            "description": "Staff: any field. Attorney: status, notes, dateClosed on own cases.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{staffToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "header": [
               {
                 "key": "Content-Type",
@@ -284,22 +517,133 @@
           "request": {
             "method": "DELETE",
             "url": "{{baseUrl}}/api/cases/2",
+            "description": "Staff only.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{staffToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "header": []
           }
-        },
+        }
+      ]
+    },
+    {
+      "name": "Search and reports",
+      "item": [
         {
-          "name": "Error: unknown id in cases",
+          "name": "Filter and search cases",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/cases/999",
+            "url": "{{baseUrl}}/api/cases?status=open&county=Chatham&q=eviction",
+            "description": "Staff: all cases. Attorney: own cases.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{staffToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "header": []
           }
         },
         {
-          "name": "Error: empty body in cases",
+          "name": "Case summary",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/cases/summary?county=Chatham&maxIncome=30000",
+            "description": "Staff only.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{staffToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "Permissions and errors",
+      "item": [
+        {
+          "name": "Attorney lists own cases (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/cases",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{attorneyToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": []
+          }
+        },
+        {
+          "name": "Attorney updates own case (200)",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/cases/1",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{attorneyToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"Called client\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Attorney cannot create (403)",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/api/cases",
+            "url": "{{baseUrl}}/api/clients",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{attorneyToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "header": [
               {
                 "key": "Content-Type",
@@ -315,6 +659,54 @@
                 }
               }
             }
+          }
+        },
+        {
+          "name": "Attorney cannot see another case (404)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/cases/3",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{attorneyToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": []
+          }
+        },
+        {
+          "name": "No token (401)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/cases",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": []
+          }
+        },
+        {
+          "name": "Logout (204)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/logout",
+            "description": "Run last. Log in again afterwards.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{attorneyToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": []
           }
         }
       ]

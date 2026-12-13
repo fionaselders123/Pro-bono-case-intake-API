@@ -1,5 +1,6 @@
 // All people below are fictional sample data generated with AI.
-const { sequelize, Client, Attorney, Case } = require('./models');
+const bcrypt = require('bcrypt');
+const { sequelize, Client, Attorney, Case, User } = require('./models');
 
 const clients = [
   ['Marcus Bell', 'Chatham', 3, 28400],
@@ -39,13 +40,32 @@ const cases = [
 ].map(([clientId, attorneyId, caseType, status, dateOpened, dateClosed, notes]) =>
   ({ clientId, attorneyId, caseType, status, dateOpened, dateClosed, notes }));
 
+// Fills empty tables. Every seeded account uses SEED_PASSWORD, so no password lives in the code.
+async function insertSampleData() {
+  const password = process.env.SEED_PASSWORD;
+  if (!password || password.length < 8) {
+    throw new Error('Set SEED_PASSWORD (at least 8 characters) in .env or your host settings');
+  }
+  const passwordHash = await bcrypt.hash(password, 10);
+
+  await sequelize.transaction(async (transaction) => {
+    const options = { validate: true, transaction };
+    await Client.bulkCreate(clients, options);
+    await Attorney.bulkCreate(attorneys, options);
+    await Case.bulkCreate(cases, options);
+    await User.bulkCreate([
+      { email: 'staff@example.org', passwordHash, role: 'staff' },
+      { email: attorneys[0].email, passwordHash, attorneyId: 1 },
+      { email: attorneys[1].email, passwordHash, attorneyId: 2 },
+    ], options);
+  });
+  console.log(`Seeded ${clients.length} clients, ${attorneys.length} attorneys, ${cases.length} cases, 3 users.`);
+}
+
 async function seed() {
   try {
-    await sequelize.sync({ force: true });
-    await Client.bulkCreate(clients, { validate: true });
-    await Attorney.bulkCreate(attorneys, { validate: true });
-    await Case.bulkCreate(cases, { validate: true });
-    console.log(`Seeded ${clients.length} clients, ${attorneys.length} attorneys, ${cases.length} cases.`);
+    await sequelize.sync({ force: true }); // erases existing data
+    await insertSampleData();
   } catch (err) {
     console.error('Seeding failed:', err.message);
     process.exitCode = 1;
@@ -54,4 +74,6 @@ async function seed() {
   }
 }
 
-seed();
+if (require.main === module) seed();
+
+module.exports = insertSampleData;
