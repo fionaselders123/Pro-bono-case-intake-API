@@ -3,8 +3,8 @@
 A REST API for legal aid case intake: clients, volunteer attorneys, and cases, with JWT login and role-based access.
 Built with Node.js, Express, Sequelize, SQLite (local), and PostgreSQL (production). All sample data is fictional and AI-generated.
 
-**Live API:** _add your Render URL_
-**API documentation:** _add your Postman link_
+**Live API:** https://www.postman.com/fionaselders123-6963525/workspace/pro-bono-case-intake-api/collection/60217188-b173f6a0-0744-4260-b00f-10bc826c9970?action=share&creator=60217188
+**API documentation:** https://pro-bono-case-intake-api.onrender.com
 
 ## Features
 
